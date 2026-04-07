@@ -353,6 +353,12 @@
       color: #34d399;
       border: 1px solid rgba(52,211,153,0.25);
     }
+    .badge-verified {
+      background: rgba(96,165,250,0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(96,165,250,0.3);
+      font-weight: 700;
+    }
     .pcard-link {
       display: inline-flex;
       align-items: center;
@@ -439,7 +445,8 @@
       width: 8px; height: 8px;
       border-radius: 50%;
     }
-    .chart-card canvas { width: 100% !important; }
+    .chart-wrapper { position: relative; height: 300px; width: 100%; }
+    .chart-wrapper canvas { position: absolute; inset: 0; }
 
     /* ── TABLES ──────────────────────────────────────────── */
     .table-card {
@@ -771,8 +778,8 @@
         <div class="kpi-card fade-in delay-1">
           <div class="kpi-icon">🌐</div>
           <div class="kpi-label">Alcance Total</div>
-          <div class="kpi-value" data-target="163171" data-format="thousands-plus">0</div>
-          <div class="kpi-sub">YouTube + TikTok + Instagram estimado</div>
+          <div class="kpi-value" data-target="868052" data-format="thousands-plus">0</div>
+          <div class="kpi-sub">YouTube + TikTok + Instagram</div>
         </div>
         <div class="kpi-card fade-in delay-2">
           <div class="kpi-icon">▶</div>
@@ -873,8 +880,8 @@
           </div>
           <div class="pcard-stats">
             <div class="pcard-stat">
-              <span class="pcard-stat-value" style="color:var(--ig)">~100K</span>
-              <span class="pcard-stat-label">Seguidores est.</span>
+              <span class="pcard-stat-value" style="color:var(--ig)">804,881</span>
+              <span class="pcard-stat-label">Seguidores</span>
             </div>
             <div class="pcard-stat">
               <span class="pcard-stat-value">14,409</span>
@@ -886,8 +893,8 @@
             </div>
           </div>
           <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
-            <span class="badge badge-warn">⚠ Sin verificar</span>
-            <span class="badge badge-active">Activo</span>
+            <span class="badge badge-verified">✓ Verificado</span>
+            <span class="badge badge-active">141 posts</span>
           </div>
           <div class="ig-awards">
             <span class="ig-award-chip">ICONO DE HONOR</span>
@@ -970,7 +977,7 @@
             <span class="chart-dot" style="background:var(--yt);"></span>
             Top Videos YouTube por Vistas
           </div>
-          <canvas id="ytViewsChart" height="280"></canvas>
+          <div class="chart-wrapper"><canvas id="ytViewsChart"></canvas></div>
         </div>
 
         <!-- Chart 2: Dona alcance por plataforma -->
@@ -979,7 +986,7 @@
             <span class="chart-dot" style="background:var(--purple);"></span>
             Alcance por Plataforma
           </div>
-          <canvas id="donutChart" height="280"></canvas>
+          <div class="chart-wrapper"><canvas id="donutChart"></canvas></div>
         </div>
 
         <!-- Chart 3: Barras verticales TikTok plays -->
@@ -988,7 +995,7 @@
             <span class="chart-dot" style="background:var(--tt);"></span>
             Top TikToks por Reproducciones
           </div>
-          <canvas id="ttPlaysChart" height="280"></canvas>
+          <div class="chart-wrapper"><canvas id="ttPlaysChart"></canvas></div>
         </div>
 
         <!-- Chart 4: Barras horizontales Instagram likes (reemplaza YT likes) -->
@@ -997,7 +1004,7 @@
             <span class="chart-dot" style="background:var(--ig);"></span>
             Top Posts Instagram por Likes
           </div>
-          <canvas id="igLikesChart" height="280"></canvas>
+          <div class="chart-wrapper"><canvas id="igLikesChart"></canvas></div>
         </div>
 
       </div>
@@ -1556,9 +1563,9 @@
     new Chart(document.getElementById('donutChart'), {
       type: 'doughnut',
       data: {
-        labels: ['YouTube (subs)', 'Instagram (est.)', 'TikTok (fans)'],
+        labels: ['YouTube (subs)', 'Instagram', 'TikTok (fans)'],
         datasets: [{
-          data: [62700, 100000, 471],
+          data: [62700, 804881, 471],
           backgroundColor: ['rgba(255,0,0,0.8)', 'rgba(225,48,108,0.8)', 'rgba(105,201,208,0.8)'],
           borderColor: ['#ff0000', '#e1306c', '#69c9d0'],
           borderWidth: 2,
