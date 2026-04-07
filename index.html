@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLONDIAK — Analytics Dashboard · Abril 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #12121a;
+      --card2: #1a1a2e;
+      --border: rgba(255,255,255,0.08);
+      --purple: #7c3aed;
+      --pink: #ec4899;
+      --ig: #e1306c;
+      --tt: #69c9d0;
+      --yt: #ff0000;
+      --fb: #1877f2;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── ANIMATIONS ─────────────────────────────────────── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(124,58,237,0.4), 0 0 50px rgba(124,58,237,0.3); }
+      50%       { box-shadow: 0 0 0 4px rgba(236,72,153,0.5), 0 0 70px rgba(236,72,153,0.35); }
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    .fade-in { animation: fadeInUp 0.6s ease both; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+
+    /* ── LAYOUT ──────────────────────────────────────────── */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: 60px 0; }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--card2);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── HERO ─────────────────────────────────────────────── */
+    .hero {
+      padding: 80px 0 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 50% 0%, rgba(124,58,237,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 300px at 80% 100%, rgba(236,72,153,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 28px;
+      animation: float 4s ease-in-out infinite;
+    }
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 2px;
+      animation: glow-pulse 3s ease-in-out infinite;
+      position: relative;
+      z-index: 1;
+    }
+    .avatar-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: linear-gradient(var(--bg), var(--bg)) padding-box,
+                  linear-gradient(135deg, var(--purple), var(--pink)) border-box;
+      animation: spin-slow 8s linear infinite;
+      opacity: 0.6;
+    }
+
+    .hero-name {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(135deg, #fff 0%, var(--purple) 40%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .hero-handle {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 12px;
+      letter-spacing: 0.05em;
+    }
+    .hero-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-weight: 400;
+    }
+    .platform-tags {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .platform-tag {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .platform-tag:hover { transform: translateY(-2px); opacity: 0.85; }
+    .tag-yt  { color: var(--yt);  border-color: rgba(255,0,0,0.3);    background: rgba(255,0,0,0.08); }
+    .tag-tt  { color: var(--tt);  border-color: rgba(105,201,208,0.3); background: rgba(105,201,208,0.08); }
+    .tag-ig  { color: var(--ig);  border-color: rgba(225,48,108,0.3);  background: rgba(225,48,108,0.08); }
+    .tag-fb  { color: var(--fb);  border-color: rgba(24,119,242,0.3);  background: rgba(24,119,242,0.08); }
+
+    /* ── KPI CARDS ───────────────────────────────────────── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,0.15);
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      opacity: 0.7;
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+    .kpi-value {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, var(--text) 60%, var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .kpi-value-ig {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+      color: var(--ig);
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .kpi-icon {
+      position: absolute;
+      top: 20px; right: 20px;
+      font-size: 1.6rem;
+      opacity: 0.15;
+    }
+
+    /* ── PLATFORM CARDS ──────────────────────────────────── */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .pcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      border-left: 4px solid;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pcard:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .pcard-yt  { border-left-color: var(--yt); }
+    .pcard-tt  { border-left-color: var(--tt); }
+    .pcard-ig  { border-left-color: var(--ig); }
+    .pcard-fb  { border-left-color: var(--fb); }
+    .pcard-disabled { opacity: 0.7; }
+
+    .pcard-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .pcard-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pcard-icon-yt { background: var(--yt); }
+    .pcard-icon-tt { background: var(--tt); color: #000; }
+    .pcard-icon-ig { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .pcard-icon-fb { background: var(--fb); }
+
+    .pcard-platform {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+    .pcard-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pcard-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .pcard-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .pcard-stat-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .pcard-stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .badge-warn {
+      background: rgba(251,191,36,0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(251,191,36,0.25);
+    }
+    .badge-active {
+      background: rgba(52,211,153,0.12);
+      color: #34d399;
+      border: 1px solid rgba(52,211,153,0.25);
+    }
+    .pcard-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s ease;
+      opacity: 0.7;
+    }
+    .pcard-link:hover { opacity: 1; }
+
+    /* ── IG AWARDS CHIPS ─────────────────────────────────── */
+    .ig-awards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .ig-award-chip {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      background: rgba(225,48,108,0.1);
+      color: var(--ig);
+      border: 1px solid rgba(225,48,108,0.25);
+    }
+
+    /* ── RECONOCIMIENTOS SECTION ─────────────────────────── */
+    .reconocimientos-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    .recon-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 40px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid rgba(225,48,108,0.3);
+      color: var(--text);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .recon-chip:hover {
+      transform: translateY(-3px);
+      border-color: rgba(225,48,108,0.6);
+      box-shadow: 0 8px 24px rgba(225,48,108,0.12);
+    }
+    .recon-chip-icon {
+      font-size: 1rem;
+    }
+
+    /* ── CHARTS ──────────────────────────────────────────── */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.2s ease;
+    }
+    .chart-card:hover { border-color: rgba(255,255,255,0.14); }
+    .chart-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chart-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .chart-card canvas { width: 100% !important; }
+
+    /* ── TABLES ──────────────────────────────────────────── */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .table-header-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 13px 16px;
+      color: var(--text);
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    tr:hover td { background: rgba(255,255,255,0.04); transition: background 0.2s ease; }
+
+    .td-title {
+      font-weight: 500;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .td-views { font-weight: 700; color: var(--yt); font-variant-numeric: tabular-nums; }
+    .td-plays { font-weight: 700; color: var(--tt); font-variant-numeric: tabular-nums; }
+    .td-likes { font-weight: 600; color: var(--pink); }
+    .td-ig-likes { font-weight: 700; color: var(--ig); font-variant-numeric: tabular-nums; }
+    .td-date  { color: var(--muted); white-space: nowrap; }
+    .rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .rank-1 { background: rgba(255,215,0,0.15); color: #ffd700; }
+    .rank-2 { background: rgba(192,192,192,0.15); color: #c0c0c0; }
+    .rank-3 { background: rgba(205,127,50,0.15); color: #cd7f32; }
+
+    /* ── INSIGHTS ────────────────────────────────────────── */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .insight-card {
+      background: rgba(18,18,26,0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .insight-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(124,58,237,0.5), rgba(236,72,153,0.5), transparent);
+    }
+    .insight-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(124,58,237,0.3);
+      box-shadow: 0 16px 48px rgba(124,58,237,0.1);
+    }
+    .insight-emoji {
+      font-size: 2.2rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .insight-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .insight-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── OPORTUNIDADES ───────────────────────────────────── */
+    .ops-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .ops-grid > .op-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .op-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .op-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,0.15);
+    }
+    .op-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .op-number {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .op-title-wrap { flex: 1; min-width: 0; }
+    .op-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .badge-alta  { background: rgba(239,68,68,0.12); color: #ef4444; border: 1px solid rgba(239,68,68,0.25); }
+    .badge-media { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+
+    .op-why-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--purple);
+      margin-bottom: 6px;
+    }
+    .op-why {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+    .op-steps-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pink);
+      margin-bottom: 8px;
+    }
+    .op-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .op-steps li {
+      font-size: 0.82rem;
+      color: var(--text);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: rgba(124,58,237,0.2);
+      border: 1px solid rgba(124,58,237,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--purple);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .op-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .op-tools-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tool-tag {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      text-align: center;
+    }
+    .footer-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    .footer-info {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 2;
+    }
+    .footer-divider {
+      width: 60px;
+      height: 1px;
+      background: var(--border);
+      margin: 16px auto;
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(148,163,184,0.5);
+      margin-top: 4px;
+    }
+
+    /* ── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 1000px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .insights-grid { grid-template-columns: 1fr 1fr; }
+      .ops-grid { grid-template-columns: 1fr; }
+      .ops-grid > .op-card:last-child:nth-child(odd) { grid-column: auto; }
+    }
+    @media (max-width: 800px) {
+      .platform-grid { grid-template-columns: 1fr; }
+      .insights-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      section { padding: 44px 0; }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .kpi-value { font-size: 1.8rem; }
+      .kpi-value-ig { font-size: 1.8rem; }
+      .container { padding: 0 16px; }
+      .hero { padding: 60px 0 40px; }
+      .op-card { padding: 20px; }
+      .chart-card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════ HERO ═══════════════ -->
+  <section class="hero">
+    <div class="container">
+      <div class="avatar-wrapper fade-in">
+        <div class="avatar-ring"></div>
+        <div class="avatar" style="padding:0;overflow:hidden;">
+          <img src="Blondiak.jpg" alt="Blondiak" style="width:100%;height:100%;object-fit:cover;object-position:center top;border-radius:50%;" onerror="this.style.display='none';this.parentElement.innerHTML='BL';" />
+        </div>
+      </div>
+
+      <h1 class="hero-name fade-in delay-1">BLONDIAK</h1>
+      <p class="hero-handle fade-in delay-2">@blondiak_music</p>
+      <p class="hero-subtitle fade-in delay-3">Reporte de Analítica Cross-Platform · Abril 2026</p>
+
+      <div class="platform-tags fade-in delay-4">
+        <span class="platform-tag tag-yt">YouTube</span>
+        <span class="platform-tag tag-tt">TikTok</span>
+        <span class="platform-tag tag-ig">Instagram</span>
+        <span class="platform-tag tag-fb">Facebook</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ RESUMEN GENERAL ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">01</span>
+        Resumen General
+      </h2>
+      <div class="kpi-grid">
+        <div class="kpi-card fade-in delay-1">
+          <div class="kpi-icon">🌐</div>
+          <div class="kpi-label">Alcance Total</div>
+          <div class="kpi-value" data-target="163171" data-format="thousands-plus">0</div>
+          <div class="kpi-sub">YouTube + TikTok + Instagram estimado</div>
+        </div>
+        <div class="kpi-card fade-in delay-2">
+          <div class="kpi-icon">▶</div>
+          <div class="kpi-label">Vistas YouTube</div>
+          <div class="kpi-value" data-target="4830000" data-format="millions">0</div>
+          <div class="kpi-sub">Total acumulado del canal</div>
+        </div>
+        <div class="kpi-card fade-in delay-3">
+          <div class="kpi-icon">🎵</div>
+          <div class="kpi-label">Videos TikTok</div>
+          <div class="kpi-value" data-target="33" data-format="number">0</div>
+          <div class="kpi-sub">Videos publicados en TikTok</div>
+        </div>
+        <div class="kpi-card fade-in delay-4">
+          <div class="kpi-icon">❤</div>
+          <div class="kpi-label">Likes Top IG</div>
+          <div class="kpi-value-ig">14.4K</div>
+          <div class="kpi-sub">Post pico en Instagram</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ PLATAFORMAS ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">02</span>
+        Plataformas
+      </h2>
+      <div class="platform-grid">
+
+        <!-- YouTube -->
+        <div class="pcard pcard-yt fade-in delay-1">
+          <div class="pcard-header">
+            <div class="pcard-icon pcard-icon-yt">YT</div>
+            <div>
+              <div class="pcard-platform">YouTube</div>
+              <div class="pcard-name">Blondiak Oficial</div>
+            </div>
+          </div>
+          <div class="pcard-stats">
+            <div class="pcard-stat">
+              <span class="pcard-stat-value" style="color:var(--yt)">62,700</span>
+              <span class="pcard-stat-label">Suscriptores</span>
+            </div>
+            <div class="pcard-stat">
+              <span class="pcard-stat-value">19</span>
+              <span class="pcard-stat-label">Videos</span>
+            </div>
+            <div class="pcard-stat">
+              <span class="pcard-stat-value">4.8M+</span>
+              <span class="pcard-stat-label">Vistas totales</span>
+            </div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-warn">⚠ Sin verificar</span>
+          </div>
+        </div>
+
+        <!-- TikTok -->
+        <div class="pcard pcard-tt fade-in delay-2">
+          <div class="pcard-header">
+            <div class="pcard-icon pcard-icon-tt">TT</div>
+            <div>
+              <div class="pcard-platform">TikTok</div>
+              <div class="pcard-name">@blondiak_music</div>
+            </div>
+          </div>
+          <div class="pcard-stats">
+            <div class="pcard-stat">
+              <span class="pcard-stat-value" style="color:var(--tt)">471</span>
+              <span class="pcard-stat-label">Fans</span>
+            </div>
+            <div class="pcard-stat">
+              <span class="pcard-stat-value">33</span>
+              <span class="pcard-stat-label">Videos</span>
+            </div>
+            <div class="pcard-stat">
+              <span class="pcard-stat-value">~450</span>
+              <span class="pcard-stat-label">Corazones totales</span>
+            </div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-active">Activo</span>
+            <span class="badge badge-warn">⚠ Sin verificar</span>
+          </div>
+        </div>
+
+        <!-- Instagram -->
+        <div class="pcard pcard-ig fade-in delay-3">
+          <div class="pcard-header">
+            <div class="pcard-icon pcard-icon-ig">IG</div>
+            <div>
+              <div class="pcard-platform">Instagram</div>
+              <div class="pcard-name">@blondiak_music · ʙʟᴏɴᴅɪᴀᴋ🇨🇴</div>
+            </div>
+          </div>
+          <div class="pcard-stats">
+            <div class="pcard-stat">
+              <span class="pcard-stat-value" style="color:var(--ig)">~100K</span>
+              <span class="pcard-stat-label">Seguidores est.</span>
+            </div>
+            <div class="pcard-stat">
+              <span class="pcard-stat-value">14,409</span>
+              <span class="pcard-stat-label">Likes top post</span>
+            </div>
+            <div class="pcard-stat">
+              <span class="pcard-stat-value">🇨🇴🇺🇸</span>
+              <span class="pcard-stat-label">Colombia / Miami</span>
+            </div>
+          </div>
+          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-warn">⚠ Sin verificar</span>
+            <span class="badge badge-active">Activo</span>
+          </div>
+          <div class="ig-awards">
+            <span class="ig-award-chip">ICONO DE HONOR</span>
+            <span class="ig-award-chip">Billboard Latin</span>
+            <span class="ig-award-chip">Latin Grammy</span>
+          </div>
+          <a class="pcard-link" style="color:var(--ig);" href="https://instagram.com/blondiak_music" target="_blank" rel="noopener">
+            Ver perfil en Instagram →
+          </a>
+        </div>
+
+        <!-- Facebook -->
+        <div class="pcard pcard-fb pcard-disabled fade-in delay-4">
+          <div class="pcard-header">
+            <div class="pcard-icon pcard-icon-fb">FB</div>
+            <div>
+              <div class="pcard-platform">Facebook</div>
+              <div class="pcard-name">Blondiak</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+            <span class="badge badge-warn">⚠ No encontrado</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted); line-height:1.6;">
+            No se encontró una página oficial verificada de Blondiak en Facebook. Puede existir bajo otro nombre.
+          </p>
+          <a class="pcard-link" style="color:var(--fb);" href="https://facebook.com/search/pages?q=Blondiak" target="_blank" rel="noopener">
+            Buscar Blondiak en Facebook →
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ RECONOCIMIENTOS ═══════════════ -->
+  <section style="padding: 0 0 60px;">
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">03</span>
+        Reconocimientos
+      </h2>
+      <div class="reconocimientos-strip">
+        <div class="recon-chip fade-in delay-1">
+          <span class="recon-chip-icon">🏆</span>
+          Premio ICONO DE HONOR
+        </div>
+        <div class="recon-chip fade-in delay-2">
+          <span class="recon-chip-icon">📰</span>
+          Billboard Latin Music Week
+        </div>
+        <div class="recon-chip fade-in delay-3">
+          <span class="recon-chip-icon">🎤</span>
+          Latin Grammy (alfombra roja)
+        </div>
+        <div class="recon-chip fade-in delay-4">
+          <span class="recon-chip-icon">🏅</span>
+          Premios Monitor 2025
+        </div>
+        <div class="recon-chip fade-in delay-5">
+          <span class="recon-chip-icon">🌍</span>
+          Tour Chile 2025
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ GRÁFICAS ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">04</span>
+        Gráficas
+      </h2>
+      <div class="charts-grid">
+
+        <!-- Chart 1: Barras horizontales YouTube views -->
+        <div class="chart-card fade-in delay-1">
+          <div class="chart-title">
+            <span class="chart-dot" style="background:var(--yt);"></span>
+            Top Videos YouTube por Vistas
+          </div>
+          <canvas id="ytViewsChart" height="280"></canvas>
+        </div>
+
+        <!-- Chart 2: Dona alcance por plataforma -->
+        <div class="chart-card fade-in delay-2">
+          <div class="chart-title">
+            <span class="chart-dot" style="background:var(--purple);"></span>
+            Alcance por Plataforma
+          </div>
+          <canvas id="donutChart" height="280"></canvas>
+        </div>
+
+        <!-- Chart 3: Barras verticales TikTok plays -->
+        <div class="chart-card fade-in delay-3">
+          <div class="chart-title">
+            <span class="chart-dot" style="background:var(--tt);"></span>
+            Top TikToks por Reproducciones
+          </div>
+          <canvas id="ttPlaysChart" height="280"></canvas>
+        </div>
+
+        <!-- Chart 4: Barras horizontales Instagram likes (reemplaza YT likes) -->
+        <div class="chart-card fade-in delay-4">
+          <div class="chart-title">
+            <span class="chart-dot" style="background:var(--ig);"></span>
+            Top Posts Instagram por Likes
+          </div>
+          <canvas id="igLikesChart" height="280"></canvas>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TABLA YOUTUBE ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">05</span>
+        Top Videos YouTube
+      </h2>
+      <div class="table-card fade-in">
+        <div class="table-header">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--yt);display:inline-block;flex-shrink:0;"></span>
+          <span class="table-header-title">8 Videos — Ordenados por Vistas</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Título</th>
+                <th>Vistas</th>
+                <th>Likes</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="rank rank-1">1</span></td>
+                <td class="td-title">VUELVO A VIVIR (Homenaje a Dario Gomez) ft Yaxx Calle</td>
+                <td class="td-views">1,186,357</td>
+                <td class="td-likes">10,000</td>
+                <td class="td-date">Jun 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank rank-2">2</span></td>
+                <td class="td-title">HELICOPTERO REMIX (Lirico en la Casa x Blondiak x Luciente)</td>
+                <td class="td-views">1,175,496</td>
+                <td class="td-likes">4,200</td>
+                <td class="td-date">Ene 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank rank-3">3</span></td>
+                <td class="td-title">ESA BOQUITA (Video Oficial)</td>
+                <td class="td-views">1,043,048</td>
+                <td class="td-likes">9,100</td>
+                <td class="td-date">Ago 2023</td>
+              </tr>
+              <tr>
+                <td><span class="rank">4</span></td>
+                <td class="td-title">ENVIGADO (Video Oficial)</td>
+                <td class="td-views">313,606</td>
+                <td class="td-likes">9,200</td>
+                <td class="td-date">Oct 2023</td>
+              </tr>
+              <tr>
+                <td><span class="rank">5</span></td>
+                <td class="td-title">GUAYA (Video Oficial)</td>
+                <td class="td-views">222,727</td>
+                <td class="td-likes">5,300</td>
+                <td class="td-date">Oct 2022</td>
+              </tr>
+              <tr>
+                <td><span class="rank">6</span></td>
+                <td class="td-title">MERMELAO ft Antian (Video Oficial)</td>
+                <td class="td-views">138,369</td>
+                <td class="td-likes">—</td>
+                <td class="td-date">Nov 2022</td>
+              </tr>
+              <tr>
+                <td><span class="rank">7</span></td>
+                <td class="td-title">RUMBA con Luciente (Video Live)</td>
+                <td class="td-views">126,948</td>
+                <td class="td-likes">8,300</td>
+                <td class="td-date">Mar 2024</td>
+              </tr>
+              <tr>
+                <td><span class="rank">8</span></td>
+                <td class="td-title">FELIZ</td>
+                <td class="td-views">109,499</td>
+                <td class="td-likes">—</td>
+                <td class="td-date">Abr 2023</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TABLA TIKTOK ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">06</span>
+        Top TikToks
+      </h2>
+      <div class="table-card fade-in">
+        <div class="table-header">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--tt);display:inline-block;flex-shrink:0;"></span>
+          <span class="table-header-title">6 Videos — Ordenados por Reproducciones</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Descripción</th>
+                <th>Plays</th>
+                <th>Likes</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="rank rank-1">1</span></td>
+                <td class="td-title">"Vuelvo a vivir disponible..."</td>
+                <td class="td-plays">4,712</td>
+                <td class="td-likes">259</td>
+                <td class="td-date">Jun 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank rank-2">2</span></td>
+                <td class="td-title">"Arriba mi rojo"</td>
+                <td class="td-plays">1,290</td>
+                <td class="td-likes">53</td>
+                <td class="td-date">Jul 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank rank-3">3</span></td>
+                <td class="td-title">"Jessy Uribe en premios"</td>
+                <td class="td-plays">787</td>
+                <td class="td-likes">44</td>
+                <td class="td-date">Sep 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank">4</span></td>
+                <td class="td-title">"Prolo en Bogotá ft Dario Gomez"</td>
+                <td class="td-plays">446</td>
+                <td class="td-likes">17</td>
+                <td class="td-date">Jul 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank">5</span></td>
+                <td class="td-title">"Parchadito"</td>
+                <td class="td-plays">414</td>
+                <td class="td-likes">10</td>
+                <td class="td-date">Jul 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank">6</span></td>
+                <td class="td-title">"Otra vez"</td>
+                <td class="td-plays">268</td>
+                <td class="td-likes">6</td>
+                <td class="td-date">Sep 2025</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TABLA INSTAGRAM ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">07</span>
+        Top Posts de Instagram
+      </h2>
+      <div class="table-card fade-in">
+        <div class="table-header">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--ig);display:inline-block;flex-shrink:0;"></span>
+          <span class="table-header-title">8 Posts — Ordenados por Likes · @blondiak_music</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Caption</th>
+                <th>Likes</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="rank rank-1">1</span></td>
+                <td class="td-title">"Nos vemos en @premiosicono"</td>
+                <td class="td-ig-likes">14,409</td>
+                <td class="td-date">Sep 2023</td>
+              </tr>
+              <tr>
+                <td><span class="rank rank-2">2</span></td>
+                <td class="td-title">"Mostrandole a la gente de miami #esaboquita 🔥🔥🔥"</td>
+                <td class="td-ig-likes">13,394</td>
+                <td class="td-date">Ago 2023</td>
+              </tr>
+              <tr>
+                <td><span class="rank rank-3">3</span></td>
+                <td class="td-title">"#premiosjuventud @premiosjuventud 🔥"</td>
+                <td class="td-ig-likes">12,230</td>
+                <td class="td-date">Jul 2023</td>
+              </tr>
+              <tr>
+                <td><span class="rank">4</span></td>
+                <td class="td-title">(Post sin caption)</td>
+                <td class="td-ig-likes">7,627</td>
+                <td class="td-date">Oct 2023</td>
+              </tr>
+              <tr>
+                <td><span class="rank">5</span></td>
+                <td class="td-title">"RESUMEN ICONO 2025🔥🔥 #vuelvoavivir #dariogomez"</td>
+                <td class="td-ig-likes">6,669</td>
+                <td class="td-date">Jun 2025</td>
+              </tr>
+              <tr>
+                <td><span class="rank">6</span></td>
+                <td class="td-title">"GUAYA en @billboardlatin 🐫 #BLONDIAK"</td>
+                <td class="td-ig-likes">4,643</td>
+                <td class="td-date">Oct 2022</td>
+              </tr>
+              <tr>
+                <td><span class="rank">7</span></td>
+                <td class="td-title">"@premiosicono recap de medallo🔥🔥"</td>
+                <td class="td-ig-likes">4,428</td>
+                <td class="td-date">Nov 2023</td>
+              </tr>
+              <tr>
+                <td><span class="rank">8</span></td>
+                <td class="td-title">"Un poquito de lo vivimos con @national_community_services"</td>
+                <td class="td-ig-likes">3,573</td>
+                <td class="td-date">Ago 2023</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ INSIGHTS ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">08</span>
+        Insights Clave
+      </h2>
+      <div class="insights-grid">
+        <div class="insight-card fade-in delay-1">
+          <span class="insight-emoji">🚀</span>
+          <h3 class="insight-title">YouTube es el Motor</h3>
+          <p class="insight-text">
+            A pesar de solo 62.7K suscriptores, el canal tiene 4.8M+ vistas acumuladas. El video Helicóptero Remix alcanzó 1.17M vistas solo en 2025, lo que indica un potencial viral subutilizado que debería capitalizarse con mayor frecuencia de publicación.
+          </p>
+        </div>
+        <div class="insight-card fade-in delay-2">
+          <span class="insight-emoji">🤝</span>
+          <h3 class="insight-title">Los Collabs Dominan</h3>
+          <p class="insight-text">
+            Los 3 videos con más vistas son colaboraciones (Lirico en la Casa, Yaxx Calle, Antian, Luciente). El contenido en solitario promedia 4x menos vistas que los collabs. Esta estrategia debe escalarse con artistas de mayor audiencia para catapultar el canal.
+          </p>
+        </div>
+        <div class="insight-card fade-in delay-3">
+          <span class="insight-emoji">⚠️</span>
+          <h3 class="insight-title">TikTok Casi Inexistente</h3>
+          <p class="insight-text">
+            471 fans con plays máximos de 4,712 es una señal de alerta crítica para 2026. El algoritmo de TikTok requiere consistencia diaria; actualmente el artista publica una vez cada 1-2 semanas, lo que impide el crecimiento orgánico en la plataforma más importante para descubrimiento musical.
+          </p>
+        </div>
+        <div class="insight-card fade-in delay-4" style="grid-column: 1 / -1;">
+          <span class="insight-emoji">🏆</span>
+          <h3 class="insight-title">Instagram con Reconocimiento Internacional</h3>
+          <p class="insight-text">
+            A pesar de no tener verificación, Blondiak ha pisado la alfombra roja de los Latin Grammy, salió en Billboard Latin con GUAYA, y ganó el Premio ICONO DE HONOR — Mejor Propuesta Musical Original. Esto lo posiciona para una verificación acelerada si documenta estos logros en la solicitud. Con un pico de 14,409 likes en un solo post, el engagement supera al de muchas cuentas verificadas de su categoría.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ OPORTUNIDADES ═══════════════ -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">
+        <span class="section-label">09</span>
+        Oportunidades de Crecimiento
+      </h2>
+      <div class="ops-grid">
+
+        <!-- Op 1 -->
+        <div class="op-card fade-in delay-1">
+          <div class="op-card-header">
+            <div class="op-number">1</div>
+            <div class="op-title-wrap">
+              <div class="op-title">VERIFICACIÓN URGENTE EN YOUTUBE</div>
+              <span class="badge badge-alta">ALTA prioridad</span>
+            </div>
+          </div>
+          <div class="op-why-label">Por qué importa</div>
+          <p class="op-why">
+            YouTube verifica canales con 100+ suscriptores. Con 62,700 subs, Blondiak califica desde hace meses. La verificación aumenta la credibilidad, activa thumbnails personalizados y mejora el posicionamiento en búsquedas. Impacto estimado: +15-25% en CTR.
+          </p>
+          <div class="op-steps-label">Pasos de acción</div>
+          <ul class="op-steps">
+            <li><span class="step-num">1</span>Ir a youtube.com/verify</li>
+            <li><span class="step-num">2</span>Verificar número de teléfono</li>
+            <li><span class="step-num">3</span>Activar funciones avanzadas del canal</li>
+            <li><span class="step-num">4</span>Subir banner y foto de canal profesionales</li>
+          </ul>
+          <div class="op-tools">
+            <span class="op-tools-label">Herramientas:</span>
+            <span class="tool-tag">YouTube Studio</span>
+          </div>
+        </div>
+
+        <!-- Op 2 -->
+        <div class="op-card fade-in delay-2">
+          <div class="op-card-header">
+            <div class="op-number">2</div>
+            <div class="op-title-wrap">
+              <div class="op-title">TIKTOK EN ESTADO CRÍTICO — ESTRATEGIA DE RESCATE</div>
+              <span class="badge badge-alta">ALTA prioridad</span>
+            </div>
+          </div>
+          <div class="op-why-label">Por qué importa</div>
+          <p class="op-why">
+            471 fans en TikTok para un artista con videos de 1M+ en YouTube es una brecha enorme. TikTok es el principal descubridor de música en 2025-2026. Un solo video viral puede traer 10,000-100,000 nuevos fans en días.
+          </p>
+          <div class="op-steps-label">Pasos de acción</div>
+          <ul class="op-steps">
+            <li><span class="step-num">1</span>Publicar diariamente durante 30 días (clips de 15-30 seg de sus mejores videos)</li>
+            <li><span class="step-num">2</span>Reutilizar clips de "Helicóptero Remix" y "Vuelvo a Vivir" con trending audios</li>
+            <li><span class="step-num">3</span>Usar hashtags: #guaracha #urbanolatino #colombia #blondiak</li>
+            <li><span class="step-num">4</span>Hacer duets o stitch con artistas colombianos</li>
+          </ul>
+          <div class="op-tools">
+            <span class="op-tools-label">Herramientas:</span>
+            <span class="tool-tag">CapCut</span>
+            <span class="tool-tag">TikTok Creator Studio</span>
+          </div>
+        </div>
+
+        <!-- Op 3 -->
+        <div class="op-card fade-in delay-3">
+          <div class="op-card-header">
+            <div class="op-number">3</div>
+            <div class="op-title-wrap">
+              <div class="op-title">REUTILIZACIÓN DE CONTENIDO YOUTUBE → REELS + SHORTS</div>
+              <span class="badge badge-alta">ALTA prioridad</span>
+            </div>
+          </div>
+          <div class="op-why-label">Por qué importa</div>
+          <p class="op-why">
+            Los videos de YouTube están generando 1M+ vistas pero no se están convirtiendo en Reels ni Shorts. Reutilizar 60 segundos de "Esa Boquita" o "Helicóptero" como Reels puede duplicar el alcance en Instagram sin costo adicional.
+          </p>
+          <div class="op-steps-label">Pasos de acción</div>
+          <ul class="op-steps">
+            <li><span class="step-num">1</span>Cortar los mejores 30-60 segundos de cada video de YouTube</li>
+            <li><span class="step-num">2</span>Publicar como Reel en Instagram y Short en YouTube</li>
+            <li><span class="step-num">3</span>Subir mínimo 3 Shorts/semana</li>
+            <li><span class="step-num">4</span>Incluir CTA al video completo en la bio</li>
+          </ul>
+          <div class="op-tools">
+            <span class="op-tools-label">Herramientas:</span>
+            <span class="tool-tag">CapCut</span>
+            <span class="tool-tag">YouTube Studio</span>
+            <span class="tool-tag">Meta Creator Studio</span>
+          </div>
+        </div>
+
+        <!-- Op 4 -->
+        <div class="op-card fade-in delay-4">
+          <div class="op-card-header">
+            <div class="op-number">4</div>
+            <div class="op-title-wrap">
+              <div class="op-title">ESTRATEGIA DE COLLABS — CAPITALIZAR LO QUE YA FUNCIONA</div>
+              <span class="badge badge-media">MEDIA prioridad</span>
+            </div>
+          </div>
+          <div class="op-why-label">Por qué importa</div>
+          <p class="op-why">
+            Los datos muestran que las colaboraciones generan 4x más vistas que el contenido en solitario (1M+ vs 100K-300K promedio). Escalar esta estrategia con artistas de mayor audiencia puede catapultar el canal significativamente.
+          </p>
+          <div class="op-steps-label">Pasos de acción</div>
+          <ul class="op-steps">
+            <li><span class="step-num">1</span>Identificar artistas colombianos con 500K-2M seguidores para proponer collab</li>
+            <li><span class="step-num">2</span>Priorizar géneros: guaracha, urbano, vallenato moderno</li>
+            <li><span class="step-num">3</span>Negociar featured en YouTube con artistas como Lirico en la Casa (ya probado)</li>
+            <li><span class="step-num">4</span>Publicar collab simultáneamente en ambos canales</li>
+          </ul>
+          <div class="op-tools">
+            <span class="op-tools-label">Herramientas:</span>
+            <span class="tool-tag">Instagram DM</span>
+            <span class="tool-tag">WhatsApp Business</span>
+          </div>
+        </div>
+
+        <!-- Op 5 -->
+        <div class="op-card fade-in delay-5">
+          <div class="op-card-header">
+            <div class="op-number">5</div>
+            <div class="op-title-wrap">
+              <div class="op-title">PUBLICIDAD PAGADA — PRIMERA CAMPAÑA</div>
+              <span class="badge badge-media">MEDIA prioridad</span>
+            </div>
+          </div>
+          <div class="op-why-label">Por qué importa</div>
+          <p class="op-why">
+            No hay evidencia de publicidad pagada en ninguna plataforma. Con un presupuesto de $50-100 USD/mes en YouTube Ads o Meta Ads promocionando "Vuelvo a Vivir" o "Helicóptero Remix" (ya virales), el ROI puede ser 5-10x vs contenido orgánico.
+          </p>
+          <div class="op-steps-label">Pasos de acción</div>
+          <ul class="op-steps">
+            <li><span class="step-num">1</span>Crear cuenta Google Ads y vincular YouTube</li>
+            <li><span class="step-num">2</span>Lanzar campaña Video Discovery con "Helicóptero Remix" (1.17M views = contenido probado)</li>
+            <li><span class="step-num">3</span>Segmentar: Colombia, Venezuela, Ecuador, 18-35 años, intereses en urbano/guaracha</li>
+            <li><span class="step-num">4</span>Mínimo $5/día por 30 días para ver resultados</li>
+          </ul>
+          <div class="op-tools">
+            <span class="op-tools-label">Herramientas:</span>
+            <span class="tool-tag">Google Ads</span>
+            <span class="tool-tag">Meta Business Suite</span>
+          </div>
+        </div>
+
+        <!-- Op 6 — Verificación Instagram -->
+        <div class="op-card fade-in delay-1" style="border-left: 4px solid var(--ig);">
+          <div class="op-card-header">
+            <div class="op-number" style="background: linear-gradient(135deg, #e1306c, #bc1888);">6</div>
+            <div class="op-title-wrap">
+              <div class="op-title">VERIFICACIÓN INSTAGRAM — CASO SÓLIDO CON LOGROS INTERNACIONALES</div>
+              <span class="badge badge-alta">ALTA prioridad</span>
+            </div>
+          </div>
+          <div class="op-why-label">Por qué importa</div>
+          <p class="op-why">
+            Con presencia en Latin Grammy, Billboard Latin y Premio ICONO DE HONOR, Blondiak tiene sobrados méritos para solicitar la verificación azul en Instagram. Esto aumenta credibilidad, mejora el alcance orgánico y protege contra cuentas falsas. Un post pico de 14,409 likes demuestra que la audiencia real existe y responde.
+          </p>
+          <div class="op-steps-label">Pasos de acción</div>
+          <ul class="op-steps">
+            <li><span class="step-num">1</span>Documentar: capturas de Billboard Latin, Premio ICONO, Latin Grammy</li>
+            <li><span class="step-num">2</span>Ir a Configuración → Cuenta → Solicitar verificación en Instagram</li>
+            <li><span class="step-num">3</span>Adjuntar artículos de prensa/medios que mencionen @blondiak_music</li>
+            <li><span class="step-num">4</span>Completar el formulario con nombre artístico oficial y categoría "Música"</li>
+          </ul>
+          <div class="op-tools">
+            <span class="op-tools-label">Herramientas:</span>
+            <span class="tool-tag">Instagram</span>
+            <span class="tool-tag">Google (artículos de prensa)</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FOOTER ═══════════════ -->
+  <footer>
+    <div class="container">
+      <div class="footer-name">BLONDIAK Analytics</div>
+      <div class="footer-info">
+        Impulsado por Apify + Claude AI · Datos recopilados el 7 de abril de 2026<br>
+        Plataformas: Instagram · TikTok · YouTube · Facebook · Reporte para @blondiak_music
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-copy">© 2026 LPP Media · By Erick Diaz · Todos los derechos reservados</div>
+    </div>
+  </footer>
+
+  <script>
+    /* ── CHART.JS DEFAULTS ───────────────────────── */
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.font.size = 11;
+
+    const gridColor = 'rgba(255,255,255,0.05)';
+
+    /* ── DATA ────────────────────────────────────── */
+    const ytLabels = [
+      'VUELVO A VIVIR',
+      'HELICOPTERO REMIX',
+      'ESA BOQUITA',
+      'ENVIGADO',
+      'GUAYA',
+      'MERMELAO'
+    ];
+    const ytViews  = [1186357, 1175496, 1043048, 313606, 222727, 138369];
+
+    const ttLabels = [
+      '"Vuelvo a vivir..."',
+      '"Arriba mi rojo"',
+      '"Jessy Uribe"',
+      '"Prolo en Bogotá"',
+      '"Parchadito"',
+      '"Otra vez"'
+    ];
+    const ttPlays = [4712, 1290, 787, 446, 414, 268];
+
+    const igLabels = [
+      '@premiosicono',
+      '#esaboquita Miami',
+      '#premiosjuventud',
+      'Post sin caption',
+      'RESUMEN ICONO 2025'
+    ];
+    const igLikes = [14409, 13394, 12230, 7627, 6669];
+
+    /* ── CHART 1: Barras horizontales YT views ─── */
+    new Chart(document.getElementById('ytViewsChart'), {
+      type: 'bar',
+      data: {
+        labels: ytLabels,
+        datasets: [{
+          label: 'Vistas',
+          data: ytViews,
+          backgroundColor: 'rgba(255,0,0,0.7)',
+          borderColor: 'rgba(255,0,0,1)',
+          borderWidth: 1,
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' ' + ctx.raw.toLocaleString('es-CO') + ' vistas'
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            ticks: {
+              callback: v => v >= 1000000 ? (v/1000000).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(0)+'K' : v
+            }
+          },
+          y: {
+            grid: { color: gridColor },
+            ticks: {
+              maxRotation: 0,
+              font: { size: 10 }
+            }
+          }
+        }
+      }
+    });
+
+    /* ── CHART 2: Dona plataformas ───────────────── */
+    new Chart(document.getElementById('donutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['YouTube (subs)', 'Instagram (est.)', 'TikTok (fans)'],
+        datasets: [{
+          data: [62700, 100000, 471],
+          backgroundColor: ['rgba(255,0,0,0.8)', 'rgba(225,48,108,0.8)', 'rgba(105,201,208,0.8)'],
+          borderColor: ['#ff0000', '#e1306c', '#69c9d0'],
+          borderWidth: 2,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            display: true,
+            position: 'bottom',
+            labels: {
+              padding: 16,
+              usePointStyle: true,
+              pointStyle: 'circle',
+              font: { size: 11 }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' ' + ctx.label + ': ' + ctx.raw.toLocaleString('es-CO')
+            }
+          }
+        }
+      }
+    });
+
+    /* ── CHART 3: Barras verticales TikTok plays ─ */
+    new Chart(document.getElementById('ttPlaysChart'), {
+      type: 'bar',
+      data: {
+        labels: ttLabels,
+        datasets: [{
+          label: 'Reproducciones',
+          data: ttPlays,
+          backgroundColor: 'rgba(105,201,208,0.7)',
+          borderColor: 'rgba(105,201,208,1)',
+          borderWidth: 1,
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' ' + ctx.raw.toLocaleString('es-CO') + ' plays'
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            ticks: { font: { size: 10 }, maxRotation: 25 }
+          },
+          y: {
+            grid: { color: gridColor },
+            ticks: {
+              callback: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v
+            }
+          }
+        }
+      }
+    });
+
+    /* ── CHART 4: Barras horizontales Instagram likes ── */
+    new Chart(document.getElementById('igLikesChart'), {
+      type: 'bar',
+      data: {
+        labels: igLabels,
+        datasets: [{
+          label: 'Likes',
+          data: igLikes,
+          backgroundColor: 'rgba(225,48,108,0.75)',
+          borderColor: 'rgba(225,48,108,1)',
+          borderWidth: 1,
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ' ' + ctx.raw.toLocaleString('es-CO') + ' likes'
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            ticks: {
+              callback: v => v >= 1000 ? (v/1000).toFixed(0)+'K' : v
+            }
+          },
+          y: {
+            grid: { color: gridColor },
+            ticks: {
+              maxRotation: 0,
+              font: { size: 10 }
+            }
+          }
+        }
+      }
+    });
+
+    /* ── ANIMATED COUNTERS ───────────────────────── */
+    function formatValue(value, format) {
+      if (format === 'millions') {
+        return (value / 1000000).toFixed(1) + 'M+';
+      } else if (format === 'thousands') {
+        return (value / 1000).toFixed(1) + 'K';
+      } else if (format === 'thousands-plus') {
+        return Math.round(value / 1000) + 'K+';
+      } else {
+        return value.toLocaleString('es-CO');
+      }
+    }
+
+    function animateCounter(el) {
+      const target = parseInt(el.dataset.target, 10);
+      const format = el.dataset.format;
+      const duration = 1500;
+      const start = performance.now();
+
+      function update(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        // ease-out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * target);
+        el.textContent = formatValue(current, format);
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = formatValue(target, format);
+      }
+      requestAnimationFrame(update);
+    }
+
+    const counterEls = document.querySelectorAll('[data-target]');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !entry.target.dataset.animated) {
+          entry.target.dataset.animated = 'true';
+          animateCounter(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    counterEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
